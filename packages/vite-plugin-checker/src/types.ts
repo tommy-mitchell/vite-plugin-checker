@@ -145,6 +145,13 @@ export type OxlintConfig =
       }>
     }
 
+export type XoConfig =
+  | boolean
+  | {
+      /** Path to the `xo.config.*` file. */
+      configPath?: string
+    }
+
 export enum DiagnosticLevel {
   Warning = 0,
   Error = 1,
@@ -243,6 +250,7 @@ export interface BuildInCheckers {
   stylelint: StylelintConfig
   biome: BiomeConfig
   oxlint: OxlintConfig
+  xo: XoConfig
 }
 
 export type BuildInCheckerNames = keyof BuildInCheckers

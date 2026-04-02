@@ -100,7 +100,8 @@ export function diagnosticToTerminalLog(
     | 'ESLint'
     | 'Stylelint'
     | 'Biome'
-    | 'oxlint',
+    | 'oxlint'
+    | 'xo',
 ): string {
   const nameInLabel = name ? `(${name})` : ''
   const boldBlack = (str: string) => colors.bold(colors.black(str))
@@ -128,7 +129,7 @@ export function diagnosticToTerminalLog(
 
   return [
     `${levelLabel} ${d.message}`,
-    `${fileLabel + d.id}:${position}${os.EOL}`,
+    `${fileLabel}${d.id}:${position}${os.EOL}`,
     d.codeFrame + os.EOL,
     d.conclusion,
   ]
@@ -379,6 +380,44 @@ export function normalizeEslintDiagnostic(
         stripedCodeFrame: codeFrame && strip(codeFrame),
         id: diagnostic.filePath,
         checker: 'ESLint',
+        loc,
+        level,
+      } as any as NormalizedDiagnostic
+    })
+    .filter(isNormalizedDiagnostic)
+}
+
+/* --------------------------------- xo ------------------------------------- */
+
+export function normalizeXoDiagnostic(
+  diagnostic: ESLint.LintResult,
+): NormalizedDiagnostic[] {
+  return diagnostic.messages
+    .map((d) => {
+      let level = DiagnosticLevel.Error
+      switch (d.severity) {
+        case 0: // off, ignore this
+          level = DiagnosticLevel.Error
+          return null
+        case 1: // warn
+          level = DiagnosticLevel.Warning
+          break
+        case 2: // error
+          level = DiagnosticLevel.Error
+          break
+      }
+
+      const loc = lineColLocToBabelLoc(d)
+
+      const codeFrame = createFrame(diagnostic.source ?? '', loc)
+
+      return {
+        message: `${d.message} (${d.ruleId})`,
+        conclusion: '',
+        codeFrame,
+        stripedCodeFrame: codeFrame && strip(codeFrame),
+        id: diagnostic.filePath,
+        checker: 'xo',
         loc,
         level,
       } as any as NormalizedDiagnostic

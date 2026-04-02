@@ -32,6 +32,7 @@ const buildInCheckerKeys: BuildInCheckerNames[] = [
   'stylelint',
   'biome',
   'oxlint',
+  'xo',
 ]
 
 async function createCheckers(
