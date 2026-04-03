@@ -30,7 +30,7 @@
     "build:test": "tsup --sourcemap inline",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
     "dev": "tsup --watch",
-    "postinstall": "tsup"
+    "postinstall": "pnpm install && tsup"
   },
   "dependencies": {
     "@babel/code-frame": "^7.27.1",
